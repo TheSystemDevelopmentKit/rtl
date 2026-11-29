@@ -13,12 +13,12 @@ import pdb
 class verilator(thesdk,metaclass=abc.ABCMeta):
     @property
     def verilator_rtlcmd(self):
-        submission=self.lsf_submission
+
         if not os.path.exists(self.rtlworkpath):
             os.mkdir(self.rtlworkpath)
-        vlogmodulesstring=' '.join(self.vloglibfilemodules + [ self.rtlsimpath + '/'+ 
+        vlogmodulesstring=' '.join(self.vloglibfilemodules + [ self.rtlsimpath + '/'+
             str(param) for param in self.vlogmodulefiles ])
-        vhdlmodulesstring=' '.join([ self.rtlsimpath + '/'+ 
+        vhdlmodulesstring=' '.join([ self.rtlsimpath + '/'+
             str(param) for param in self.vhdlentityfiles])
 
         if vhdlmodulesstring != '':
@@ -27,9 +27,9 @@ class verilator(thesdk,metaclass=abc.ABCMeta):
 
         vlogcompcmd = ( 'verilator -Wall --Wno-lint --binary --trace --timing --Mdir ' + self.rtlworkpath +
                 ' ' + self.simtb + ' ' + self.simdut + ' ' + vlogmodulesstring )
-        gstring = ' '.join([ 
-                                ('-G ' + str(param) +'='+ str(val[1])) 
-                                for param,val in self.rtlparameters.items() 
+        gstring = ' '.join([
+                                ('-G ' + str(param) +'='+ str(val[1]))
+                                for param,val in self.rtlparameters.items()
                             ])
 
         # Still dont know what to do with these.
@@ -41,7 +41,7 @@ class verilator(thesdk,metaclass=abc.ABCMeta):
 
 
         if self.interactive_rtl:
-            submission="" #Local execution
+            submission=self.lsf_interactive_submission
             dofile=self.interactive_controlfile
             if os.path.isfile(dofile):
                 dostring=' -S "'+dofile+'"'
@@ -49,14 +49,15 @@ class verilator(thesdk,metaclass=abc.ABCMeta):
             else:
                 dostring=''
                 self.print_log(type='I',msg='No interactive control file set.')
-            rtlsimcmd = ('cd '+ self.rtlworkpath + ' && ' + './Vtb_'+ self.name 
-                         + ' && gtkwave ' + dostring + ' ' + self.rtlsimpath + '/' + self.name + '_dump.vcd')
+            rtlsimcmd = ('./Vtb_'+ self.name + ' && gtkwave ' + dostring + ' '\
+                    + self.rtlsimpath + '/' + self.name + '_dump.vcd')
         else:
-            rtlsimcmd = ('cd '+ self.rtlworkpath + ' &&  ./Vtb_' + self.name )
+            submission=self.lsf_submission
+            rtlsimcmd = ( './Vtb_' + self.name )
 
         self._rtlcmd =  vlogcompcmd +\
                 ' && sync ' + self.rtlworkpath +\
-                ' && ' + submission +\
+                ' && ' + 'cd '+ self.rtlworkpath + ' && ' + submission +\
                 rtlsimcmd
 
         return self._rtlcmd
@@ -87,7 +88,7 @@ class verilator(thesdk,metaclass=abc.ABCMeta):
         '''
         self._simtb=self.rtlsimpath + '/tb_' + self.name + self.vlogext
         return self._simtb
-    
+
     @property
     def verilator_dofilepaths(self):
         dofiledir = '%s/interactive_control_files/gtkwave' % self.entitypath

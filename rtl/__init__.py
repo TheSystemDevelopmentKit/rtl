@@ -113,6 +113,22 @@ class rtl(questasim,icarus,verilator,ghdl,vhdl,sv,thesdk,metaclass=abc.ABCMeta):
         return self._lsf_submission
 
     @property
+    def lsf_interactive_submission(self):
+        """
+        Defines submission prefix from thesdk.GLOBALS['LSFINTERACTIVE'].
+        [ ToDo ] Transfer definition to thesdk entity.
+
+        Usually something like 'bsub -I'
+
+        """
+        if not hasattr(self, '_lsf_interactive_submission'):
+            if self.has_lsf:
+                self._lsf_submission=thesdk.GLOBALS['LSFINTERACTIVE']+' '
+            else:
+                self._lsf_submission=''
+        return self._lsf_submission
+
+    @property
     def rtl_timescale(self):
         """
         Defines the rtl timescale. This is the time unit shown by the simulator
@@ -379,7 +395,7 @@ class rtl(questasim,icarus,verilator,ghdl,vhdl,sv,thesdk,metaclass=abc.ABCMeta):
         ''' Testbench source file in simulations directory.
 
         This file and it's format is dependent on the language(s)
-        supported by the simulator. 
+        supported by the simulator.
 
         '''
         if not hasattr(self, '_simtb'):
