@@ -46,6 +46,8 @@ class verilator(thesdk, metaclass=abc.ABCMeta):
             + " "
             + "--Mdir "
             + self.rtlworkpath
+            + " -o verilator_tb_"
+            + self.name
             + " "
             + self.simtb
             + " "
@@ -79,7 +81,7 @@ class verilator(thesdk, metaclass=abc.ABCMeta):
                 "cd "
                 + self.rtlworkpath
                 + " && "
-                + "./Vtb_"
+                + "./verilator_tb_"
                 + self.name
                 + " && gtkwave "
                 + dostring
@@ -87,7 +89,9 @@ class verilator(thesdk, metaclass=abc.ABCMeta):
                 + self.dumpfilepath
             )
         else:
-            rtlsimcmd = "cd " + self.rtlworkpath + " &&  ./Vtb_" + self.name
+            rtlsimcmd = (
+                "cd " + self.rtlworkpath + " &&  ./verilator_tb_" + self.name
+            )
 
         self._rtlcmd = (
             vlogcompcmd
