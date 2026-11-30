@@ -67,7 +67,7 @@ class verilator(thesdk, metaclass=abc.ABCMeta):
             fileparams += " " + file.simparam
 
         if self.interactive_rtl:
-            submission = ""  # Local execution
+            submission = self.lsf_interactive_submission
             dofile = self.interactive_controlfile
             if os.path.isfile(dofile):
                 dostring = ' -S "' + dofile + '"'
@@ -78,10 +78,7 @@ class verilator(thesdk, metaclass=abc.ABCMeta):
                 dostring = ""
                 self.print_log(type="I", msg="No interactive control file set.")
             rtlsimcmd = (
-                "cd "
-                + self.rtlworkpath
-                + " && "
-                + "./verilator_tb_"
+                "./verilator_tb_"
                 + self.name
                 + " && gtkwave "
                 + dostring
@@ -89,13 +86,15 @@ class verilator(thesdk, metaclass=abc.ABCMeta):
                 + self.dumpfilepath
             )
         else:
-            rtlsimcmd = (
-                "cd " + self.rtlworkpath + " &&  ./verilator_tb_" + self.name
-            )
+            submission = self.lsf_submission
+            rtlsimcmd = "./verilator_tb_" + self.name
 
         self._rtlcmd = (
             vlogcompcmd
             + " && sync "
+            + self.rtlworkpath
+            + " && "
+            + "cd "
             + self.rtlworkpath
             + " && "
             + submission
