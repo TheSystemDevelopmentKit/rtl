@@ -170,6 +170,24 @@ class rtl(
         return self._lsf_submission
 
     @property
+    def lsf_interactive_submission(self):
+        """
+        Defines interactive submission prefix from thesdk.GLOBALS['LSFINTERACTIVE'].
+        [ ToDo ] Transfer definition to thesdk entity.
+
+        Usually something like 'bsub -I'
+
+        """
+        if not hasattr(self, "_lsf_interactive_submission"):
+            if self.has_lsf:
+                self._lsf_interactive_submission = (
+                    thesdk.GLOBALS["LSFINTERACTIVE"] + " "
+                )
+            else:
+                self._lsf_interactive_submission = ""
+        return self._lsf_interactive_submission
+
+    @property
     def rtl_timescale(self):
         """
         Defines the rtl timescale. This is the time unit shown by the simulator
@@ -764,27 +782,27 @@ class rtl(
         read from this file path. Default is set in simulator specific property for each simulator.
         """
         if self.model == "icarus":
-            (controlfiledir, controlfile, generatedcontrolfile) = (
+            controlfiledir, controlfile, generatedcontrolfile = (
                 self.icarus_controlfilepaths
             )
         elif self.model == "sv":
-            (controlfiledir, controlfile, generatedcontrolfile) = (
+            controlfiledir, controlfile, generatedcontrolfile = (
                 self.questasim_controlfilepaths
             )
         elif self.model == "vhdl":
-            (controlfiledir, controlfile, generatedcontrolfile) = (
+            controlfiledir, controlfile, generatedcontrolfile = (
                 self.questasim_controlfilepaths
             )
         elif self.model == "ghdl":
-            (controlfiledir, controlfile, generatedcontrolfile) = (
+            controlfiledir, controlfile, generatedcontrolfile = (
                 self.ghdl_controlfilepaths
             )
         elif self.model == "verilator":
-            (controlfiledir, controlfile, generatedcontrolfile) = (
+            controlfiledir, controlfile, generatedcontrolfile = (
                 self.verilator_controlfilepaths
             )
         elif self.model == "xcelium":
-            (controlfiledir, controlfile, generatedcontrolfile) = (
+            controlfiledir, controlfile, generatedcontrolfile = (
                 self.xcelium_controlfilepaths
             )
         else:
@@ -835,27 +853,27 @@ class rtl(
         `./interactive_control_files/modelsim/dofile.do`.
         """
         if self.model == "icarus":
-            (dofiledir, dofile, obsoletedofile, generateddofile) = (
+            dofiledir, dofile, obsoletedofile, generateddofile = (
                 self.icarus_dofilepaths
             )
         elif self.model == "sv":
-            (dofiledir, dofile, obsoletedofile, generateddofile) = (
+            dofiledir, dofile, obsoletedofile, generateddofile = (
                 self.questasim_dofilepaths
             )
         elif self.model == "vhdl":
-            (dofiledir, dofile, obsoletedofile, generateddofile) = (
+            dofiledir, dofile, obsoletedofile, generateddofile = (
                 self.questasim_dofilepaths
             )
         elif self.model == "ghdl":
-            (dofiledir, dofile, obsoletedofile, generateddofile) = (
+            dofiledir, dofile, obsoletedofile, generateddofile = (
                 self.ghdl_dofilepaths
             )
         elif self.model == "verilator":
-            (dofiledir, dofile, obsoletedofile, generateddofile) = (
+            dofiledir, dofile, obsoletedofile, generateddofile = (
                 self.verilator_dofilepaths
             )
         elif self.model == "xcelium":
-            (dofiledir, dofile, obsoletedofile, generateddofile) = (
+            dofiledir, dofile, obsoletedofile, generateddofile = (
                 self.xcelium_dofilepaths
             )
         else:
@@ -1145,7 +1163,9 @@ class rtl(
         # descendants (e.g. the vsimk kernel under the vish frontend)
         # cannot escape by reparenting when their parent dies first.
         children = {}
-        ps = subprocess.check_output(["ps", "-e", "-o", "pid=,ppid="], text=True)
+        ps = subprocess.check_output(
+            ["ps", "-e", "-o", "pid=,ppid="], text=True
+        )
         for line in ps.splitlines():
             pid, ppid = map(int, line.split())
             children.setdefault(ppid, []).append(pid)
@@ -1156,7 +1176,9 @@ class rtl(
                 pids.append(child)
                 queue.append(child)
 
-        self.print_log(type="I", msg="Terminating simulator processes %s" % pids)
+        self.print_log(
+            type="I", msg="Terminating simulator processes %s" % pids
+        )
         for pid in pids:
             try:
                 os.kill(pid, signal.SIGTERM)
