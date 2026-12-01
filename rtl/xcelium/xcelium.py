@@ -26,9 +26,9 @@ class xcelium(thesdk):
 
         vlogsimargs = " ".join(self.vlogsimargs)
         if not self.interactive_rtl:
-            self._rtlcmd = f"{self.lsf_submission} xrun -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} {vlogsimargs}"
+            self._rtlcmd = f"{self.lsf_submission} xrun -64bit -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} {vlogsimargs}"
         else:
-            self._rtlcmd = f"{self.lsf_interactive_submission} xrun -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} -gui {vlogsimargs}"
+            self._rtlcmd = f"{self.lsf_interactive_submission} xrun -64bit -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} -gui {vlogsimargs}"
 
         return self._rtlcmd
 
