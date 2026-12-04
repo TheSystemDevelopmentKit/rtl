@@ -11,7 +11,6 @@ from thesdk import *
 class ghdl(thesdk):
     @property
     def ghdl_rtlcmd(self):
-        submission = self.lsf_submission
         if not os.path.exists(self.rtlworkpath):
             os.mkdir(self.rtlworkpath)
         vlogmodulesstring = " ".join(
@@ -86,7 +85,7 @@ class ghdl(thesdk):
         vcdstring = " --vcd=" + self.dumpfilepath
 
         if self.interactive_rtl:
-            submission = ""  # Local execution
+            submission = self.lsf_interactive_submission
             rtlsimcmd = (
                 "ghdl -r --std=08  --workdir="
                 + self.rtlworkpath
@@ -101,6 +100,7 @@ class ghdl(thesdk):
                 + self.dumpfilepath
             )
         elif self.dump_waves:
+            submission = self.lsf_submission
             rtlsimcmd = (
                 "ghdl -r --std=08 --workdir="
                 + self.rtlworkpath
@@ -111,6 +111,7 @@ class ghdl(thesdk):
                 + vcdstring
             )
         else:
+            submission = self.lsf_submission
             rtlsimcmd = (
                 "ghdl -r --std=08 --workdir="
                 + self.rtlworkpath
