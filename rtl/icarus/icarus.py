@@ -16,7 +16,6 @@ import pdb
 class icarus(thesdk, metaclass=abc.ABCMeta):
     @property
     def icarus_rtlcmd(self):
-        submission = self.lsf_submission
         if not os.path.exists(self.rtlworkpath):
             os.mkdir(self.rtlworkpath)
         vlogmodulesstring = " ".join(
@@ -59,7 +58,7 @@ class icarus(thesdk, metaclass=abc.ABCMeta):
             fileparams += " " + file.simparam
 
         if self.interactive_rtl:
-            submission = ""  # Local execution
+            submission = self.lsf_interactive_submission
             dofile = self.interactive_controlfile
             if os.path.isfile(dofile):
                 dostring = ' -S "' + dofile + '"'
@@ -80,6 +79,7 @@ class icarus(thesdk, metaclass=abc.ABCMeta):
                 + self.dumpfilepath
             )
         else:
+            submission = self.lsf_submission
             rtlsimcmd = (
                 "vvp -v "
                 + self.rtlworkpath
