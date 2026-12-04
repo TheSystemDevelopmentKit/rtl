@@ -15,7 +15,6 @@ import pdb
 class verilator(thesdk, metaclass=abc.ABCMeta):
     @property
     def verilator_rtlcmd(self):
-        submission = self.lsf_submission
         if not os.path.exists(self.rtlworkpath):
             os.mkdir(self.rtlworkpath)
         vlogmodulesstring = " ".join(

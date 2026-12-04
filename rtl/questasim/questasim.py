@@ -48,7 +48,6 @@ class questasim(thesdk):
 
     @property
     def questasim_rtlcmd(self):
-        submission = self.lsf_submission
         rtllibcmd = "vlib " + self.rtlworkpath
         rtllibmapcmd = "vmap work " + self.rtlworkpath
 
@@ -109,7 +108,7 @@ class questasim(thesdk):
         # An orphaned vsim busy-loops on its dead stdin (100% CPU utilization)
         controlstring = ' -do "onbreak {quit -f};'
         if os.path.isfile(controlfile):
-            controlstring += ' do {' + controlfile + '}; quit -f"'
+            controlstring += " do {" + controlfile + '}; quit -f"'
             self.print_log(type="I", msg="Using control file %s" % controlfile)
         else:
             controlstring += ' run -all; quit -f"'
@@ -129,15 +128,28 @@ class questasim(thesdk):
 
         if self.dump_waves and not self.interactive_rtl:
             vcdstring = (
-                ' -do "vcd file '
-                + self.dumpfilepath
-                + '; vcd add -r *;"'
+                ' -do "vcd file ' + self.dumpfilepath + '; vcd add -r *;"'
             )
         else:
             vcdstring = ""
 
         # Choose command
-        if not self.interactive_rtl:
+        if self.interactive_rtl:
+            submission = self.lsf_interactive_submission
+            rtlsimcmd = (
+                "vsim -64 "
+                + timescalestring
+                + fileparams
+                + " "
+                + gstring
+                + " "
+                + vlogsimargs
+                + " work.tb_"
+                + self.name
+                + interactive_string
+            )
+        else:
+            submission = self.lsf_submission
             rtlsimcmd = (
                 "vsim -64 -batch"
                 + timescalestring
@@ -151,28 +163,14 @@ class questasim(thesdk):
                 + vcdstring
                 + controlstring
             )
-        else:
-            submission = ""  # Local execution
-            rtlsimcmd = (
-                "vsim -64 "
-                + timescalestring
-                + fileparams
-                + " "
-                + gstring
-                + " "
-                + vlogsimargs
-                + " work.tb_"
-                + self.name
-                + interactive_string
-            )
 
-        self._rtlcmd = rtllibcmd
-        self._rtlcmd += " && " + rtllibmapcmd
+        self._rtlcmd = rtllibcmd + " && " + rtllibmapcmd
         for comp_cmd in comp_cmds:
             self._rtlcmd += " && " + comp_cmd
-        self._rtlcmd += " && sync " + self.rtlworkpath
-        self._rtlcmd += " && " + submission
-        self._rtlcmd += rtlsimcmd
+
+        self._rtlcmd += (
+            " && sync " + self.rtlworkpath + " && " + submission + rtlsimcmd
+        )
         return self._rtlcmd
 
     @property
