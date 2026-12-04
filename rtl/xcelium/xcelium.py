@@ -14,7 +14,6 @@ class xcelium(thesdk):
 
     @property
     def xcelium_rtlcmd(self):
-        submission = self.lsf_submission
         # Collect all Verilog and SystemVerilog files into a string
         verilog_files = glob.glob(os.path.join(self.rtlsimpath, "*.v"))
         systemverilog_files = glob.glob(os.path.join(self.rtlsimpath, "*.sv"))
@@ -27,9 +26,9 @@ class xcelium(thesdk):
 
         vlogsimargs = " ".join(self.vlogsimargs)
         if not self.interactive_rtl:
-            self._rtlcmd = f"{submission} xrun -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} {vlogsimargs}"
+            self._rtlcmd = f"{self.lsf_submission} xrun -64bit -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} {vlogsimargs}"
         else:
-            self._rtlcmd = f"xrun -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} -gui {vlogsimargs}"
+            self._rtlcmd = f"{self.lsf_interactive_submission} xrun -64bit -sv -access +rwc -input {self.interactive_controlfile} -timescale {self.rtl_timescale}/{self.rtl_timeprecision} {module_string} -top {tb_string} -gui {vlogsimargs}"
 
         return self._rtlcmd
 
